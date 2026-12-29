@@ -76,21 +76,21 @@ export default class ShareExtAbility extends ShareExtensionAbility {
   /// loadTextPack: unzip into a temporary directory, then load the bundle inside it
   private async loadTextPack(uri: string, name: string): Promise<SharedNote | undefined> {
     const tmp: string = this.context.cacheDir + '/share-' + util.generateRandomUUID(false);
-    fileIo.mkdirSync(tmp);
+    await fileIo.mkdir(tmp);
     try {
       const zipPath: string = tmp + '/' + name;
-      const file: fileIo.File = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
+      const file: fileIo.File = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY);
       try {
-        fileIo.copyFileSync(file.fd, zipPath);
+        await fileIo.copyFile(file.fd, zipPath);
       } finally {
-        fileIo.closeSync(file);
+        await fileIo.close(file);
       }
       const unzipped: string = tmp + '/unzipped';
-      fileIo.mkdirSync(unzipped);
+      await fileIo.mkdir(unzipped);
       await zlib.decompressFile(zipPath, unzipped);
       return ShareExtAbility.loadTextBundle(unzipped);
     } finally {
-      fileIo.rmdirSync(tmp);
+      await fileIo.rmdir(tmp);
     }
   }
 

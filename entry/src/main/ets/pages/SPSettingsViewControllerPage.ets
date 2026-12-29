@@ -146,7 +146,9 @@ struct SPSettingsViewControllerPage {
       return;
     }
     store.putSync(key, value);
-    store.flushSync();
+    store.flush().catch((e: Error) => {
+      hilog.error(DOMAIN, LOG_TAG, 'flush default %{public}s failed: %{public}s', key, e.message);
+    });
   }
 
   /// UIApplication openURL: -> the system browser.
